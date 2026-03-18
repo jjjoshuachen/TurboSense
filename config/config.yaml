@@ -1,0 +1,93 @@
+# ============================================================
+# TurboSense Configuration
+# 涡轮传感预测性维护平台配置文件
+# ============================================================
+
+# --- Data Settings ---
+data:
+  # NASA C-MAPSS dataset subset to use
+  # FD001: 1 condition, 1 fault | FD002: 6 conditions, 1 fault
+  # FD003: 1 condition, 2 faults | FD004: 6 conditions, 2 faults
+  dataset: "FD001"
+  raw_dir: "data/raw"
+  
+  # Maximum RUL cap (piece-wise linear degradation model)
+  # 剩余寿命上限截断：超过此值的RUL统一设为max_rul
+  # Reason: Early cycles show no degradation, capping prevents misleading large values
+  max_rul: 125
+  
+  # Train/validation split ratio
+  val_split: 0.2
+
+# --- Feature Engineering ---
+features:
+  # Rolling window sizes for statistical features
+  # 滑动窗口大小：用于计算滚动统计特征（均值、标准差等）
+  window_sizes: [5, 10, 20]
+  
+  # Sensors to drop (constant or near-constant across all engines)
+  # 需要丢弃的传感器：这些传感器方差接近0，不含有用信息
+  drop_sensors: ["s1", "s5", "s6", "s10", "s16", "s18", "s19"]
+  
+  # Operational settings columns
+  op_settings: ["op_setting1", "op_setting2", "op_setting3"]
+
+# --- XGBoost Model ---
+xgboost:
+  params:
+    n_estimators: 200
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 3
+    reg_alpha: 0.1    # L1 regularization (L1正则化)
+    reg_lambda: 1.0   # L2 regularization (L2正则化)
+    random_state: 42
+  
+  # Early stopping rounds for validation
+  early_stopping_rounds: 20
+
+# --- LSTM Model ---
+lstm:
+  # Sequence length for LSTM input
+  # LSTM输入序列长度：每次输入最近N个时间步的数据
+  sequence_length: 30
+  
+  # Architecture
+  hidden_size: 64       # LSTM隐藏层维度
+  num_layers: 2         # LSTM层数
+  dropout: 0.3          # Dropout比例（防止过拟合）
+  bidirectional: false   # 是否使用双向LSTM
+  
+  # Training
+  batch_size: 64
+  epochs: 50
+  learning_rate: 0.001
+  weight_decay: 0.0001  # AdamW权重衰减
+  patience: 10          # Early stopping patience (早停耐心值)
+  
+  # Learning rate scheduler
+  scheduler:
+    type: "ReduceLROnPlateau"
+    factor: 0.5
+    patience: 5
+
+# --- Evaluation ---
+evaluation:
+  # NASA asymmetric scoring function parameters
+  # NASA非对称评分函数：预测偏早（RUL偏大）惩罚较轻，预测偏晚（RUL偏小）惩罚较重
+  # 因为在工业场景中，漏报（没预测到故障）比误报更危险
+  score_a1: 13   # For early predictions (d < 0)
+  score_a2: 10   # For late predictions (d >= 0)
+
+# --- Claude AI Report ---
+claude:
+  model: "claude-sonnet-4-20250514"
+  max_tokens: 2000
+
+# --- Output ---
+output:
+  figures_dir: "outputs/figures"
+  models_dir: "outputs/models"
+  reports_dir: "outputs/reports"

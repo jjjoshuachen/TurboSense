@@ -1,0 +1,38 @@
+# ============================================================
+# TurboSense Dependencies
+# Install: pip install -r requirements.txt
+# For PyTorch with CUDA: see README.md for platform-specific instructions
+# ============================================================
+
+# --- Core Data Science ---
+numpy>=1.26.0
+pandas>=2.1.0
+scikit-learn>=1.3.0
+scipy>=1.11.0
+
+# --- Machine Learning ---
+xgboost>=2.0.0
+# PyTorch: Install separately with CUDA support
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+
+# --- Visualization ---
+plotly>=5.18.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+kaleido>=0.2.1         # For Plotly static image export
+
+# --- Web Dashboard ---
+streamlit>=1.29.0
+
+# --- AI Integration ---
+anthropic>=0.40.0
+
+# --- Configuration & Utilities ---
+pyyaml>=6.0
+tqdm>=4.66.0
+requests>=2.31.0
+python-dotenv>=1.0.0
+
+# --- Development ---
+pytest>=7.4.0
+black>=23.0.0
